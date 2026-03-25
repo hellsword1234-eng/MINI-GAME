@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>躲避方块小游戏</title>
+<style>
+  body { text-align: center; font-family: Arial; }
+  canvas { background: #eee; display: block; margin: 20px auto; }
+</style>
+</head>
+<body>
+<h2>躲避方块小游戏</h2>
+<p>用左右方向键移动，躲开掉落的方块</p>
+<canvas id="game" width="400" height="500"></canvas>
+<p id="score">分数: 0</p>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let player = { x: 180, y: 450, width: 40, height: 40, speed: 5 };
+let obstacles = [];
+let score = 0;
+let gameOver = false;
+
+let keys = {};
+document.addEventListener("keydown", e => keys[e.key] = true);
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+function spawnObstacle() {
+  let size = 30;
+  obstacles.push({
+    x: Math.random() * (canvas.width - size),
+    y: 0,
+    width: size,
+    height: size,
+    speed: 3 + Math.random() * 2
+  });
+}
+
+function update() {
+  if (gameOver) return;
+
+  if (keys["ArrowLeft"]) player.x -= player.speed;
+  if (keys["ArrowRight"]) player.x += player.speed;
+
+  player.x = Math.max(0, Math.min(canvas.width - player.width, player.x));
+
+  obstacles.forEach(o => o.y += o.speed);
+
+  obstacles.forEach(o => {
+    if (
+      player.x < o.x + o.width &&
+      player.x + player.width > o.x &&
+      player.y < o.y + o.height &&
+      player.y + player.height > o.y
+    ) {
+      gameOver = true;
+      alert("游戏结束！分数: " + score);
+      document.location.reload();
+    }
+  });
+
+  obstacles = obstacles.filter(o => o.y < canvas.height);
+
+  score++;
+  document.getElementById("score").innerText = "分数: " + score;
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "blue";
+  ctx.fillRect(player.x, player.y, player.width, player.height);
+
+  ctx.fillStyle = "red";
+  obstacles.forEach(o => {
+    ctx.fillRect(o.x, o.y, o.width, o.height);
+  });
+}
+
+function gameLoop() {
+  update();
+  draw();
+  requestAnimationFrame(gameLoop);
+}
+
+setInterval(spawnObstacle, 1000);
+gameLoop();
+</script>
+</body>
+</html>
